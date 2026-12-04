@@ -7,11 +7,18 @@ import { fileAlerts, messageText } from "./logic.mjs";
 
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+/**
+ * The file name in its collapsing column: as wide as the name, up to a cap, so a
+ * usual name stays on one line and only a long one wraps, at any character.
+ */
+const FILE_NAME = { display: "inline-block", width: "max-content", maxWidth: "14em", overflowWrap: "anywhere" };
+
 /** The id of the hidden definition of one semantic type. */
 const definitionId = (typeId) => `pgd-type-definition-${typeId}`;
 
 /**
- * The description field of one file.
+ * The description field of one file: a textarea, so a longer description wraps
+ * in the narrow column instead of being cut off.
  *
  * Typing is kept in local state and written to the form on blur.
  * This way typing the description doesn't redraw the whole tab,
@@ -23,8 +30,9 @@ function DescriptionInput({ value, describe, htmlFor, labelledBy, onCommit }) {
     setDraft(value ?? "");
   }, [value]);
   return (
-    <Form.Input
+    <Form.TextArea
       id={htmlFor}
+      rows={2}
       aria-labelledby={labelledBy}
       value={draft}
       aria-required={describe ? "true" : undefined}
@@ -75,8 +83,8 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
                   onAnnotationChange={onAnnotationChange} index={index}>
                   <Table.Row>
                     {/* File names are not valid ids; the row number names the cell. */}
-                    <Table.Cell id={`file-name-${index}`} className="text-break">
-                      {key}
+                    <Table.Cell id={`file-name-${index}`}>
+                      <span style={FILE_NAME}>{key}</span>
                     </Table.Cell>
                     <Table.Cell className="text-break">
                       <label className="text-muted font-weight-normal" id={`file-description-label-${index}`}
