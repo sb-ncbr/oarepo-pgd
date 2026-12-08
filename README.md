@@ -137,3 +137,13 @@ node --test tests/*.test.mjs
 ```
 
 `tests/cases/rules.json` holds the rule cases shared by the Python and JavaScript suites, with the expected English messages, codes, counts and requirement states. A change to a rule or message has to pass both.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The OARepo and Invenio packages it works with have their own licences.
+
+## Acknowledgements
+
+![Co-funded by the European Union and the Ministry of Education, Youth and Sports of the Czech Republic](docs/funding.png)
+
+This work is supported by the project [National Repository Platform for Research Data](https://www.eosc.cz/en/projects/national-repository-platform-for-research-data-nrp/national-repository-platform) no. CZ.02.01.01/00/23_014/0008787.
