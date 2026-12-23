@@ -151,7 +151,7 @@ export function checkDeposit(configuration, metadata, fileKeys, mimeTypes = new 
     else annotations.set(key, annotation);
   }
 
-  // For each file, the types it counts with: those that accept its format and MIME type.
+  // For each file, the types it counts with: those that do not refuse it.
   const counted = [];
   for (const key of [...inventory].sort()) {
     const annotation = annotations.get(key) ?? {};
@@ -180,10 +180,9 @@ export function checkDeposit(configuration, metadata, fileKeys, mimeTypes = new 
         add("mime_type_not_accepted", key, "{{label}} accepts {{mime_types}}. This file is {{mime_type}}.",
           { label, mime_types: accepted.join(", "), mime_type: mimeType });
       }
-      if (!wrongFormat && !wrongMimeType) accepting.push(typeId);
-      if (permitted.get(typeId).exclusive && new Set(assigned).size > 1) {
-        add("meaning_not_alone", key, "{{label}} must be the file's only meaning.", { label });
-      }
+      const notAlone = permitted.get(typeId).exclusive && new Set(assigned).size > 1;
+      if (notAlone) add("meaning_not_alone", key, "{{label}} must be the file's only meaning.", { label });
+      if (!wrongFormat && !wrongMimeType && !notAlone) accepting.push(typeId);
       if (types.get(typeId)?.requires_description && !(annotation.description ?? "").trim()) {
         add("description_missing", key, "{{label}} needs a description of what the file is.", { label });
       }

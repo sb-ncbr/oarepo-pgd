@@ -87,9 +87,9 @@ def check(metadata: Mapping[str, Any], files: Mapping[str, str], configuration: 
 
     ``files`` is the repository's current file inventory: the MIME type it stores
     for each file key. Requirement matches are derived from the annotated semantic
-    types; each distinct file counts once per matching requirement. A type whose
-    formats or MIME types do not accept the file does not count. An annotation
-    whose file is not in the inventory is ignored.
+    types; each distinct file counts once per matching requirement. A type that
+    refuses the file, by its formats, MIME types or as exclusive, does not count.
+    An annotation whose file is not in the inventory is ignored.
     """
     if not configuration.profiles:
         return Check()
@@ -124,7 +124,7 @@ def check(metadata: Mapping[str, Any], files: Mapping[str, str], configuration: 
         else:
             annotations[key] = annotation
 
-    # For each file, the types it counts with: those that accept its format and MIME type.
+    # For each file, the types it counts with: those that do not refuse it.
     counted: list[set[str]] = []
     for key in sorted(inventory):
         annotation = annotations.get(key) or {}
@@ -157,12 +157,13 @@ def check(metadata: Mapping[str, Any], files: Mapping[str, str], configuration: 
                     "%(label)s accepts %(mime_types)s. This file is %(mime_type)s.",
                     label=label, mime_types=", ".join(mime_types), mime_type=files[key],
                 ), key))
-            if not wrong_format and not wrong_mime_type:
-                accepting.add(type_id)
-            if permitted.exclusive and len(set(assigned)) > 1:
+            not_alone = permitted.exclusive and len(set(assigned)) > 1
+            if not_alone:
                 errors.append(Issue("meaning_not_alone", _(
                     "%(label)s must be the file's only meaning.", label=label,
                 ), key))
+            if not wrong_format and not wrong_mime_type and not not_alone:
+                accepting.add(type_id)
             described = (annotation.get("description") or "").strip()
             if semantic_type and semantic_type.requires_description and not described:
                 errors.append(Issue("description_missing", _(

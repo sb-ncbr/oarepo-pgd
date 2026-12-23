@@ -898,7 +898,7 @@
       }
     },
     {
-      "name": "exclusive types refuse one file for two requirements",
+      "name": "exclusive types refuse one file for two requirements, and it counts for neither",
       "configuration": "exclusive",
       "profile": {
         "id": "cryo-em",
@@ -925,7 +925,9 @@
       ],
       "errors": [
         "map.mrc: Primary map must be the file's only meaning.",
-        "map.mrc: Half map must be the file's only meaning."
+        "map.mrc: Half map must be the file's only meaning.",
+        "Primary map: 0 of at least 1 file.",
+        "Half maps: 1 of at least 2 files."
       ],
       "issues": [
         {
@@ -937,15 +939,25 @@
           "code": "meaning_not_alone",
           "file_key": "map.mrc",
           "requirement": null
+        },
+        {
+          "code": "too_few_files",
+          "file_key": null,
+          "requirement": "primary"
+        },
+        {
+          "code": "too_few_files",
+          "file_key": null,
+          "requirement": "halves"
         }
       ],
       "counts": {
-        "primary": 1,
-        "halves": 2
+        "primary": 0,
+        "halves": 1
       },
       "states": {
-        "primary": "met",
-        "halves": "met"
+        "primary": "unmet",
+        "halves": "unmet"
       }
     },
     {
@@ -984,7 +996,8 @@
       ],
       "errors": [
         "half-1.mrc: Half map must be the file's only meaning.",
-        "map.mrc: remove the repeated file meaning."
+        "map.mrc: remove the repeated file meaning.",
+        "Half maps: 1 of at least 2 files."
       ],
       "issues": [
         {
@@ -996,15 +1009,20 @@
           "code": "meaning_repeated",
           "file_key": "map.mrc",
           "requirement": null
+        },
+        {
+          "code": "too_few_files",
+          "file_key": null,
+          "requirement": "halves"
         }
       ],
       "counts": {
         "primary": 1,
-        "halves": 2
+        "halves": 1
       },
       "states": {
         "primary": "met",
-        "halves": "met"
+        "halves": "unmet"
       }
     },
     {
