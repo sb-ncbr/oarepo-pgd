@@ -24,7 +24,7 @@ A CESNET Invenio repository on `oarepo-app` 8 (OARepo 14.2, InvenioRDM 14), gene
    ]
 
    [tool.uv.sources]
-   oarepo-pgd = { git = "https://github.com/sb-ncbr/oarepo-pgd", tag = "v0.4.2" }
+   oarepo-pgd = { git = "https://github.com/sb-ncbr/oarepo-pgd", tag = "v0.4.3" }
    ```
 
    The repository's `./run.sh` installs its packages from the CESNET package index, so add dependencies in `pyproject.toml` as the [NRP documentation](https://nrp-cz.github.io/docs/installation/run_script) does. A plain `uv add` does not use that index and fails to resolve the repository's other packages. Step 6 installs the package and updates `uv.lock`.
