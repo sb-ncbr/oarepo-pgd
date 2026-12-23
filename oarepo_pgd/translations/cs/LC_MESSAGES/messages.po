@@ -45,6 +45,10 @@ msgid "%(label)s accepts %(formats)s files."
 msgstr "%(label)s přijímá soubory %(formats)s."
 
 #, python-format
+msgid "%(label)s must be the file's only meaning."
+msgstr "%(label)s musí být jediným významem souboru."
+
+#, python-format
 msgid "%(label)s needs a description of what the file is."
 msgstr "%(label)s vyžaduje popis toho, co soubor obsahuje."
 

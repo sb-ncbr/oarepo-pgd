@@ -145,6 +145,10 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
                 errors.append(Issue("format_not_accepted", _(
                     "%(label)s accepts %(formats)s files.", label=label, formats=", ".join(formats),
                 ), key))
+            if permitted.exclusive and len(set(assigned)) > 1:
+                errors.append(Issue("meaning_not_alone", _(
+                    "%(label)s must be the file's only meaning.", label=label,
+                ), key))
             described = (annotation.get("description") or "").strip()
             if semantic_type and semantic_type.requires_description and not described:
                 errors.append(Issue("description_missing", _(

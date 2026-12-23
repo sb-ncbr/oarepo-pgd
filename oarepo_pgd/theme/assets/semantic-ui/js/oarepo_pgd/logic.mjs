@@ -159,6 +159,9 @@ export function checkDeposit(configuration, metadata, fileKeys) {
       if (formats?.length && !formats.some((suffix) => key.toLowerCase().endsWith(`.${suffix.toLowerCase()}`))) {
         add("format_not_accepted", key, "{{label}} accepts {{formats}} files.", { label, formats: formats.join(", ") });
       }
+      if (permitted.get(typeId).exclusive && new Set(assigned).size > 1) {
+        add("meaning_not_alone", key, "{{label}} must be the file's only meaning.", { label });
+      }
       if (types.get(typeId)?.requires_description && !(annotation.description ?? "").trim()) {
         add("description_missing", key, "{{label}} needs a description of what the file is.", { label });
       }

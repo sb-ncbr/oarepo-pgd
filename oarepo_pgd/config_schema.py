@@ -125,6 +125,7 @@ class PermittedTypeSchema(Schema):
         ),
         validate=validate.Length(min=1),
     )
+    exclusive = Flag()
 
     @post_load
     def build(self, data: dict[str, Any], **kwargs: Any) -> PermittedType:

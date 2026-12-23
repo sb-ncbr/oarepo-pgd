@@ -23,7 +23,7 @@ The plugin adds two fields to the model's metadata:
 ```
 
 - `pgd_deposition_profile` names the selected profile with its `revision`, both from the configuration. The client sets it, also when the model has only one profile.
-- `pgd_file_annotations` has one entry per file: the file's key in the draft, its semantic types and an optional description. A file can have several types.
+- `pgd_file_annotations` has one entry per file: the file's key in the draft, its semantic types and an optional description. A file can have several types, unless one of them is `exclusive`.
 
 Annotations follow the files:
 
@@ -119,6 +119,7 @@ gets this check:
 | `meaning_repeated` | a file | The file has the same type twice. |
 | `meaning_not_in_profile` | a file | The file has a type the profile does not permit. |
 | `format_not_accepted` | a file | The file's extension is not among the type's `formats`. |
+| `meaning_not_alone` | a file | The file has an `exclusive` type together with another type. |
 | `description_missing` | a file | The file has a type with `requires_description` and no description. |
 | `too_few_files` | a requirement | Fewer matching files than a required `min_files`. |
 | `too_many_files` | a requirement | More matching files than `max_files`. |

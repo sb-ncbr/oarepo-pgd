@@ -74,6 +74,7 @@ Each entry of `semantic_types` names a defined type and can add:
 
 - `filename_patterns`: names that suggest the type for a newly uploaded file. See [Suggestions](#suggestions).
 - `formats`: the file extensions the type accepts, such as `[txt, pdf]`. A file with this type and another extension is an error. Without `formats`, any extension is accepted.
+- `exclusive`: `true` if a file with this type cannot have any other type. It does not limit the number of files; a requirement's `max_files` does.
 
 ## Requirements
 
@@ -97,7 +98,7 @@ The level says what a count below `min_files` means:
 
 A count above `max_files` is an error at every level.
 
-A file counts toward a requirement when it has any of the requirement's types. Each file counts once per requirement, also when it has several of its types; a file with types of two requirements counts toward both. Only files whose upload has completed are counted.
+A file counts toward a requirement when it has any of the requirement's types. Each file counts once per requirement, also when it has several of its types; a file with types of two requirements counts toward both. Where two types need separate files, make one of them `exclusive`. Only files whose upload has completed are counted.
 
 ## Suggestions
 
@@ -139,7 +140,7 @@ It checks:
 - that semantic type, profile and requirement identifiers are not repeated;
 - that a profile permits only defined types, and its requirements only permitted types;
 - the `min_files` rule of each level, and that `max_files` is not below `min_files`;
-- whether a deposit can fulfil each profile. This is a basic check: when other requirements together list all types of a required one, their `max_files` must add up to at least its `min_files`. With at most 1 photo and at most 2 notebooks, for example, a profile cannot require 4 files that are photos or notebooks. It does not cover every corner case, because finding all contradictions is a hard problem in general;
+- whether a deposit can fulfil each profile. This is a basic check: when other requirements together list all types of a required one, their `max_files` must add up to at least its `min_files`. With at most 1 photo and at most 2 notebooks, for example, a profile cannot require 4 files that are photos or notebooks. It does not cover every corner case, because finding all contradictions is a hard problem in general, and it does not take `exclusive` into account;
 - that the model has a configuration directory and at least one profile, so deposits are never left unchecked.
 
 The preset also refuses to start when the model or another package already defines `pgd_deposition_profile` or `pgd_file_annotations`, and names the field. A definition identical to the preset's, including its search filters, is accepted. The preset goes into a model's `presets` once.

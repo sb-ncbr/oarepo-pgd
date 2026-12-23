@@ -25,6 +25,7 @@
   "{{label}}: {{found}} of at most {{count}} file. Remove or reassign the extra files._1": "{{label}}: {{found}} z nejvýše {{count}} souborů. Odeberte nadbytečné soubory, nebo jim přiřaďte jiný význam.",
   "{{label}}: {{found}} of at most {{count}} file. Remove or reassign the extra files._2": "{{label}}: {{found}} z nejvýše {{count}} souborů. Odeberte nadbytečné soubory, nebo jim přiřaďte jiný význam.",
   "{{label}} is not a file meaning in the {{profile}} profile.": "{{label}} není význam souboru v profilu {{profile}}.",
+  "{{label}} must be the file's only meaning.": "{{label}} musí být jediným významem souboru.",
   "{{label}} needs a description of what the file is.": "{{label}} vyžaduje popis toho, co soubor obsahuje.",
   "{{label}} (unsupported)": "{{label}} (nepodporováno)",
   "{{met}}/{{total}} required file counts met": "Splněno {{met}}/{{total}} požadovaných počtů souborů",

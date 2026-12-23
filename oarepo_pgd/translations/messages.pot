@@ -50,6 +50,10 @@ msgid "%(label)s accepts %(formats)s files."
 msgstr ""
 
 #, python-format
+msgid "%(label)s must be the file's only meaning."
+msgstr ""
+
+#, python-format
 msgid "%(label)s needs a description of what the file is."
 msgstr ""
 

@@ -147,6 +147,67 @@
         }
       ]
     },
+    "exclusive": {
+      "semantic_types": [
+        {
+          "id": "primary-map",
+          "label": "Primary map",
+          "definition": "The final map of the entry."
+        },
+        {
+          "id": "half-map",
+          "label": "Half map",
+          "definition": "A map reconstructed from one half of the data."
+        },
+        {
+          "id": "mask",
+          "label": "Mask",
+          "definition": "The region of a map used in processing."
+        }
+      ],
+      "profiles": [
+        {
+          "id": "cryo-em",
+          "revision": "1",
+          "dataset_category": "Cryo-EM map",
+          "semantic_types": [
+            {
+              "id": "primary-map",
+              "exclusive": true
+            },
+            {
+              "id": "half-map",
+              "exclusive": true
+            },
+            {
+              "id": "mask"
+            }
+          ],
+          "requirements": [
+            {
+              "id": "primary",
+              "label": "Primary map",
+              "level": "required",
+              "min_files": 1,
+              "max_files": 1,
+              "semantic_types": [
+                "primary-map"
+              ]
+            },
+            {
+              "id": "halves",
+              "label": "Half maps",
+              "level": "required",
+              "min_files": 2,
+              "max_files": 2,
+              "semantic_types": [
+                "half-map"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "empty": {
       "semantic_types": [],
       "profiles": []
@@ -627,6 +688,166 @@
       "states": {
         "material": "unmet",
         "notes": "advised"
+      }
+    },
+    {
+      "name": "exclusive types refuse one file for two requirements",
+      "configuration": "exclusive",
+      "profile": {
+        "id": "cryo-em",
+        "revision": "1"
+      },
+      "annotations": [
+        {
+          "file_key": "map.mrc",
+          "semantic_types": [
+            "primary-map",
+            "half-map"
+          ]
+        },
+        {
+          "file_key": "half.mrc",
+          "semantic_types": [
+            "half-map"
+          ]
+        }
+      ],
+      "file_keys": [
+        "map.mrc",
+        "half.mrc"
+      ],
+      "errors": [
+        "map.mrc: Primary map must be the file's only meaning.",
+        "map.mrc: Half map must be the file's only meaning."
+      ],
+      "issues": [
+        {
+          "code": "meaning_not_alone",
+          "file_key": "map.mrc",
+          "requirement": null
+        },
+        {
+          "code": "meaning_not_alone",
+          "file_key": "map.mrc",
+          "requirement": null
+        }
+      ],
+      "counts": {
+        "primary": 1,
+        "halves": 2
+      },
+      "states": {
+        "primary": "met",
+        "halves": "met"
+      }
+    },
+    {
+      "name": "an exclusive type refuses any other type, a repeated one is reported as repeated",
+      "configuration": "exclusive",
+      "profile": {
+        "id": "cryo-em",
+        "revision": "1"
+      },
+      "annotations": [
+        {
+          "file_key": "map.mrc",
+          "semantic_types": [
+            "primary-map",
+            "primary-map"
+          ]
+        },
+        {
+          "file_key": "half-1.mrc",
+          "semantic_types": [
+            "mask",
+            "half-map"
+          ]
+        },
+        {
+          "file_key": "half-2.mrc",
+          "semantic_types": [
+            "half-map"
+          ]
+        }
+      ],
+      "file_keys": [
+        "map.mrc",
+        "half-1.mrc",
+        "half-2.mrc"
+      ],
+      "errors": [
+        "half-1.mrc: Half map must be the file's only meaning.",
+        "map.mrc: remove the repeated file meaning."
+      ],
+      "issues": [
+        {
+          "code": "meaning_not_alone",
+          "file_key": "half-1.mrc",
+          "requirement": null
+        },
+        {
+          "code": "meaning_repeated",
+          "file_key": "map.mrc",
+          "requirement": null
+        }
+      ],
+      "counts": {
+        "primary": 1,
+        "halves": 2
+      },
+      "states": {
+        "primary": "met",
+        "halves": "met"
+      }
+    },
+    {
+      "name": "exclusive types accept separate files",
+      "configuration": "exclusive",
+      "profile": {
+        "id": "cryo-em",
+        "revision": "1"
+      },
+      "annotations": [
+        {
+          "file_key": "map.mrc",
+          "semantic_types": [
+            "primary-map"
+          ]
+        },
+        {
+          "file_key": "half-1.mrc",
+          "semantic_types": [
+            "half-map"
+          ]
+        },
+        {
+          "file_key": "half-2.mrc",
+          "semantic_types": [
+            "half-map"
+          ]
+        },
+        {
+          "file_key": "mask.mrc",
+          "semantic_types": [
+            "mask"
+          ]
+        }
+      ],
+      "file_keys": [
+        "map.mrc",
+        "half-1.mrc",
+        "half-2.mrc",
+        "mask.mrc"
+      ],
+      "errors": [],
+      "issues": [],
+      "counts": {
+        "primary": 1,
+        "halves": 2
+      },
+      "states": {
+        "primary": "met",
+        "halves": "met"
       }
     }
   ]

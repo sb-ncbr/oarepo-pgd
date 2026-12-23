@@ -187,6 +187,19 @@ def test_texts_in_several_languages_and_flags_are_accepted(tmp_path):
     assert configuration.to_dict()["profiles"] == [profile()]
 
 
+def test_a_permitted_type_may_be_exclusive(tmp_path):
+    exclusive = profile(semantic_types=[{"id": "site-photo", "exclusive": True}, {"id": "field-notebook"}])
+    configuration = load_configuration(write(tmp_path, profiles=[exclusive]))
+    assert [item.exclusive for item in configuration.profile("survey").semantic_types] == [True, False]
+    assert configuration.to_dict()["profiles"] == [exclusive]
+
+
+def test_exclusive_must_be_true_or_false(tmp_path):
+    invalid = profile(semantic_types=[{"id": "site-photo", "exclusive": "yes"}, {"id": "field-notebook"}])
+    text = problems(write(tmp_path, profiles=[invalid]))
+    assert "profiles/profile-0.yaml: semantic_types.0.exclusive: Must be true or false." in text
+
+
 def test_reports_duplicate_and_undefined_types(tmp_path):
     second = profile(semantic_types=[{"id": "site-photo"}, {"id": "site-photo"}, {"id": "drone-video"}])
     text = problems(write(tmp_path, types=TYPES + TYPES[:1], profiles=[profile(), second]))
