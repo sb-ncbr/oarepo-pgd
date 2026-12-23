@@ -93,6 +93,11 @@ def string(**kwargs: Any) -> String:
     return String(validate=validate.Length(min=1), **kwargs)
 
 
+def address() -> String:
+    """A web address."""
+    return String(validate=validate.Regexp(r"^https?://", error="Must be an http or https address."))
+
+
 def _distinct(values: list[str]) -> None:
     if len(set(values)) != len(values):
         raise ValidationError("Must not repeat a value.")
@@ -104,7 +109,7 @@ class SemanticTypeSchema(Schema):
     id = identifier(required=True)
     label = Text(required=True)
     definition = Text(required=True)
-    uri = String(validate=validate.Regexp(r"^https?://", error="Must be an http or https address."))
+    uri = address()
     requires_description = Flag()
     search_filter = Flag()
 
@@ -158,6 +163,7 @@ class ProfileSchema(Schema):
     dataset_category = Text(required=True)
     semantic_types = List(fields.Nested(PermittedTypeSchema), required=True, validate=validate.Length(min=1))
     requirements = List(fields.Nested(RequirementSchema), required=True)
+    based_on = List(address(), validate=validate.Length(min=1))
 
     @post_load
     def build(self, data: dict[str, Any], **kwargs: Any) -> Profile:

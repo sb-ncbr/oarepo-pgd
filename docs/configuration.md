@@ -69,6 +69,7 @@ requirements:
 | `dataset_category` | yes | Name of the profile in the selector, the **Dataset category** search filter and the record page. A text. |
 | `semantic_types` | yes | The semantic types files may have under this profile, at least one. |
 | `requirements` | yes | The file requirements; may be empty. |
+| `based_on` | no | The `http` or `https` addresses, at least one, of the documents the profile is based on, such as a community's FAIR Implementation Profile, a deposition policy or a standard. The [configuration API](api.md#configuration) returns them. The form does not show them, and nothing checks that they open. A change needs no new `revision`. |
 
 Each entry of `semantic_types` names a defined type and can add:
 

@@ -66,6 +66,7 @@ class Profile:
     dataset_category: Text
     semantic_types: tuple[PermittedType, ...]
     requirements: tuple[Requirement, ...]
+    based_on: tuple[str, ...] | None = None
 
     def permitted(self, type_id: str) -> PermittedType | None:
         """The profile's entry for a semantic type, if it permits the type."""

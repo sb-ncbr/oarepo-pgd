@@ -200,6 +200,20 @@ def test_exclusive_must_be_true_or_false(tmp_path):
     assert "profiles/profile-0.yaml: semantic_types.0.exclusive: Must be true or false." in text
 
 
+def test_a_profile_may_name_the_documents_it_is_based_on(tmp_path):
+    based = profile(based_on=["https://example.org/policy", "http://example.org/fip"])
+    configuration = load_configuration(write(tmp_path, profiles=[based]))
+    assert configuration.to_dict()["profiles"] == [based]
+
+
+def test_based_on_must_be_a_list_of_addresses(tmp_path):
+    invalid = [profile(based_on=value) for value in (["our policy"], [], "https://example.org/policy")]
+    text = problems(write(tmp_path, profiles=invalid))
+    assert "profiles/profile-0.yaml: based_on.0: Must be an http or https address." in text
+    assert "profiles/profile-1.yaml: based_on: Shorter than minimum length 1." in text
+    assert "profiles/profile-2.yaml: based_on: Not a valid list." in text
+
+
 def test_reports_duplicate_and_undefined_types(tmp_path):
     second = profile(semantic_types=[{"id": "site-photo"}, {"id": "site-photo"}, {"id": "drone-video"}])
     text = problems(write(tmp_path, types=TYPES + TYPES[:1], profiles=[profile(), second]))
