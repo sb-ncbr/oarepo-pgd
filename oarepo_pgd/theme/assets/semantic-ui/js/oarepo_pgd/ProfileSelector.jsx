@@ -13,6 +13,8 @@ export function ProfileSelector({ profiles, value, onChange }) {
       // Shown while nothing is selected; an empty value displays no option text.
       placeholder={t("Select a profile")}
       selection
+      // The form focuses the first field of a tab; the menu must not open and cover the cards then.
+      openOnFocus={false}
       // Leaving the field must not select the highlighted profile.
       selectOnBlur={false}
       options={[
