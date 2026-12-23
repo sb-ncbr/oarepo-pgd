@@ -11,6 +11,7 @@
   "Description": "Popis",
   "File assignments": "Přiřazení významů",
   "File": "Soubor",
+  "File-count requirement not met": "Požadovaný počet souborů není splněn",
   "File-count requirement satisfied": "Požadovaný počet souborů je splněn",
   "File requirements": "Požadavky na soubory",
   "Files": "Soubory",
