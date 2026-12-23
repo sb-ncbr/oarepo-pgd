@@ -48,7 +48,10 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 
 class ConfigurationError(Exception):
-    """The deposition configuration is invalid; the message lists every problem."""
+    """The deposition configuration is invalid; the message lists the problems.
+
+    Problems in files and fields come first. References are checked once all files load.
+    """
 
 
 def load_configuration(directory: str | Path) -> Configuration:

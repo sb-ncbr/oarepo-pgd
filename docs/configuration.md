@@ -31,9 +31,11 @@ To keep the files elsewhere, name the directory: `pgd_preset(__file__, directory
 | `id` | yes | Identifier stored in the file annotations. Lowercase letters, digits, `-` and `_`, starting with a letter or digit. |
 | `label` | yes | Name shown to depositors and readers. A [text](#texts-and-languages). |
 | `definition` | yes | What the type means, shown with the type in the form. A text. |
-| `uri` | no | An `http` or `https` address of the same term in a vocabulary. The type's label links to it in the form's semantic definitions and on the record page. |
+| `uri` | no | The `http` or `https` address of a corresponding term in a vocabulary. The type's label links to it in the form's semantic definitions and on the record page. |
 | `requires_description` | no | `true`: a file with this type needs a description. Useful for a catch-all type. Default `false`. |
 | `search_filter` | no | `false`: the type is left out of the **File types** search filter. Default `true`. |
+
+Where your community has a vocabulary with a corresponding term, give its `uri`. People and software outside the repository can then tell what the type means. Use the term's permanent identifier and try that it opens; the repository checks only that it starts with `http://` or `https://`.
 
 ## Profiles
 
@@ -74,7 +76,7 @@ requirements:
 Each entry of `semantic_types` names a defined type and can add:
 
 - `filename_patterns`: names that suggest the type for a newly uploaded file. See [Suggestions](#suggestions).
-- `formats`: the file extensions the type accepts, such as `[txt, pdf]`. A file with this type and another extension is an error, and the requirements do not count the file as this type. Without `formats`, any extension is accepted.
+- `formats`: the file extensions the type accepts, such as `[txt, pdf]`. Only the end of the filename is compared; the content is not examined. A file with this type and another extension is an error, and the requirements do not count the file as this type. Without `formats`, any extension is accepted.
 - `mime_types`: the MIME types the type accepts, such as `[audio/x-wav, audio/x-flac]`, compared with the one the repository stores for the file, `mimetype` in the API's file list. A file with this type and another MIME type is an error and does not count, as with `formats`. The two are independent, and a file must pass each one that is set. Invenio derives the MIME type from the filename unless the repository sets it. A repository that reads it from the content should do so before the upload completes, for example in a component added to `RDM_DRAFT_FILES_SERVICE_COMPONENTS`.
 - `exclusive`: `true` if a file with this type cannot have any other type. A file with another type as well is an error, and the requirements do not count the file as this type. It does not limit the number of files; a requirement's `max_files` does.
 
@@ -154,4 +156,8 @@ The configuration is read when the repository starts. After a change, restart th
 Drafts and records store the profile's `id` and `revision` and the types' `id`s:
 
 - Change a profile's `revision` when its requirements or permitted types change. A draft that selected an earlier revision is asked to select the profile again and review the file meanings before it can be published. Published records keep the revision they were published with.
+- Editing a published record creates a draft, and publishing the change checks this draft against the current configuration, also when only the title changed. If the profile now requires another file, the change is refused. The files of a published record are locked. With OARepo's default settings, the owner can unlock them for 45 days; later, adding the file takes a new version of the record.
+- To keep existing records editable, put stricter rules into a new profile with its own `id` and leave the old profile as it is. Depositors can then select either.
 - Keep the `id`s of profiles and types that records use. A draft whose profile is no longer configured is asked to select a profile. On the record page, a type that is no longer configured is shown by its `id`.
+- Never give the `id` of an existing type a new meaning. Types have no revision, so the files already annotated with it would change their meaning too. Define a new type instead.
+- Keep every configuration you have used, semantic types included, for example as tags in a Git repository. The API and the record page use only the current one, so the rules and definitions behind an older record would otherwise be lost.

@@ -4,9 +4,13 @@ Profile-guided deposition for [CESNET Invenio](https://nrp-cz.github.io/docs/) (
 
 A deposition profile says which files a dataset should contain. Depositors select a profile, upload files and confirm what each file is. The repository counts the files against the profile and blocks publication until the requirements are met.
 
+![Deposit form with the profile Transcribed interview, two requirement cards, two uploaded files, and a table with the description and semantic types of each file](docs/deposit-form.png)
+
+The [demonstrator](https://github.com/sb-ncbr/profile-guided-deposition) is a CESNET Invenio repository with the plugin installed and configured.
+
 ## Requirements
 
-A CESNET Invenio repository on `oarepo-app` 8 (OARepo 14.2, InvenioRDM 14), generated from the standard templates.
+A CESNET Invenio repository on `oarepo-app` 8 (OARepo 14.2, InvenioRDM 14), generated from the standard templates. OARepo 14.2 runs on Python 3.14.
 
 ## Installation
 
