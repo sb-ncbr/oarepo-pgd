@@ -140,7 +140,7 @@ python -m pytest tests          # needs an OARepo environment, e.g. a repository
 node --test tests/*.test.mjs
 ```
 
-`tests/cases/rules.json` holds the rule cases shared by the Python and JavaScript suites, with the expected English messages, codes, counts and requirement states. A change to a rule or message has to pass both.
+`tests/cases/rules.json` holds the rule cases shared by the Python and JavaScript suites, with the expected English messages, codes, counts and requirement states. A change to a rule or message has to pass both. GitHub runs both suites and Ruff on every push to `main` and on every pull request.
 
 ## Licence
 
