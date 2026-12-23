@@ -2,7 +2,7 @@
 // The rules themselves are tested against the shared cases in rules.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countNotation, errorText, fileAlerts, preselectedProfile, profilePreselection, requirementState, suggestType } from "../oarepo_pgd/theme/assets/semantic-ui/js/oarepo_pgd/logic.mjs";
+import { countNotation, errorText, fileAlerts, preselectedProfile, profilePreselection, relevantTypes, requirementState, suggestType } from "../oarepo_pgd/theme/assets/semantic-ui/js/oarepo_pgd/logic.mjs";
 import { translator } from "./translator.mjs";
 
 const profile = {
@@ -20,6 +20,19 @@ test("suggests the most specific matching type", () => {
   assert.equal(suggestType(profile, "README.md"), "other");
   // Equally specific patterns of two types: the depositor decides.
   assert.equal(suggestType(profile, "area.png"), undefined);
+});
+
+test("relevant types are those the profile permits or a listed file has, in the configured order", () => {
+  const configured = ["drone-video", "other", "retired", "site-photo", "field-notebook"].map((id) => ({ id }));
+  const permitted = { semantic_types: [{ id: "site-photo" }, { id: "other" }] };
+  const annotations = [
+    { file_key: "notes.txt", semantic_types: ["field-notebook", "not-configured"] },
+    { file_key: "notes.txt", semantic_types: ["retired"] },
+    { file_key: "not-uploaded.mp4", semantic_types: ["drone-video"] },
+    { file_key: "readme.txt" },
+  ];
+  const relevant = relevantTypes(configured, permitted, annotations, ["notes.txt", "readme.txt"]);
+  assert.deepEqual(relevant.map((type) => type.id), ["other", "site-photo", "field-notebook"]);
 });
 
 test("count notation", () => {

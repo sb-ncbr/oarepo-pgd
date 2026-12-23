@@ -51,15 +51,15 @@ export function RequirementCards({ profile, types, counts, uid }) {
                 <Card.Content extra>
                   {state === "met" && (
                     <Icon name="check" color="green" role="img"
-                      aria-label={t("File-count requirement satisfied")} aria-hidden={false} title={t("File-count requirement satisfied")} />
+                      aria-label={t("File-count requirement satisfied")} title={t("File-count requirement satisfied")} />
                   )}
                   {state === "unmet" && (
                     <Icon name="warning circle" color="red" role="img"
-                      aria-label={t("File-count requirement not met")} aria-hidden={false} title={t("File-count requirement not met")} />
+                      aria-label={t("File-count requirement not met")} title={t("File-count requirement not met")} />
                   )}
                   {state === "advised" && (
                     <Icon name="info circle" color="yellow" role="img"
-                      aria-label={t("Recommended files are missing")} aria-hidden={false} title={t("Recommended files are missing")} />
+                      aria-label={t("Recommended files are missing")} title={t("Recommended files are missing")} />
                   )}
                   {t("{{count}} distinct file matching", { count: total })}
                 </Card.Content>

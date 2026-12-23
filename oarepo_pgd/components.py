@@ -81,8 +81,10 @@ def _profile(selected: Mapping[str, Any], configuration: Configuration) -> dict[
 def _meaning(type_id: str, configuration: Configuration) -> dict[str, Any]:
     semantic_type = configuration.semantic_type(type_id)
     if semantic_type is None:
-        return {"id": type_id, "label": type_id, "definition": None}
-    return {"id": type_id, "label": semantic_type.label, "definition": semantic_type.definition}
+        return {"id": type_id, "label": type_id, "definition": None, "uri": None}
+    return {
+        "id": type_id, "label": semantic_type.label, "definition": semantic_type.definition, "uri": semantic_type.uri,
+    }
 
 
 def _prefix_fix(prefix: Any) -> str:

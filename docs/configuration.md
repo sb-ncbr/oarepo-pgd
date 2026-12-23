@@ -31,7 +31,7 @@ To keep the files elsewhere, name the directory: `pgd_preset(__file__, directory
 | `id` | yes | Identifier stored in the file annotations. Lowercase letters, digits, `-` and `_`, starting with a letter or digit. |
 | `label` | yes | Name shown to depositors and readers. A [text](#texts-and-languages). |
 | `definition` | yes | What the type means, shown with the type in the form. A text. |
-| `uri` | no | An `http` or `https` address of the same term in a vocabulary. |
+| `uri` | no | An `http` or `https` address of the same term in a vocabulary. The type's label links to it in the form's semantic definitions and on the record page. |
 | `requires_description` | no | `true`: a file with this type needs a description. Useful for a catch-all type. Default `false`. |
 | `search_filter` | no | `false`: the type is left out of the **File types** search filter. Default `true`. |
 

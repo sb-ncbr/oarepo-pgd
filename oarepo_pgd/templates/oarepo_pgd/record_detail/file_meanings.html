@@ -10,7 +10,7 @@
 
   DepositionProfilesComponent prepares the data as extra_context.pgd_file_meanings:
   the selected profile and, for each annotated file the page lists, its key, its
-  semantic types (id, label, definition) and description. The template renders
+  semantic types (id, label, definition, uri) and description. The template renders
   nothing without it, for example for a reader who may not read the files.
   A repository changes the markup with its own template at this path.
 -#}
@@ -34,7 +34,11 @@
         <td class="text-break">{{ file.key }}</td>
         <td>
           {%- for type in file.types %}
+          {%- if type.uri %}
+          <a class="ui basic label" href="{{ type.uri }}" target="_blank" rel="noopener noreferrer"{% if type.definition %} title="{{ type.definition }}"{% endif %}>{{ type.label }} <i class="external alternate icon mr-0" aria-hidden="true"></i></a>
+          {%- else %}
           <span class="ui basic label"{% if type.definition %} title="{{ type.definition }}"{% endif %}>{{ type.label }}</span>
+          {%- endif %}
           {%- endfor %}
           {%- if file.description %}
           <p class="rel-mt-1">{{ file.description }}</p>

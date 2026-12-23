@@ -43,6 +43,14 @@ export function suggestType(profile, key) {
   return types.size === 1 ? [...types][0] : undefined;
 }
 
+/** The semantic types the profile permits or a listed file has, in their configured order. */
+export function relevantTypes(semanticTypes, profile, annotations, keys) {
+  // A file's first annotation, as in the file assignments and the check.
+  const assigned = keys.flatMap((key) => annotations.find((item) => item.file_key === key)?.semantic_types ?? []);
+  const relevant = new Set([...profile.semantic_types.map((type) => type.id), ...assigned]);
+  return semanticTypes.filter((type) => relevant.has(type.id));
+}
+
 /** Compact file-count notation for a requirement: "1+", "2" or "1–3". */
 export function countNotation({ min_files: minimum, max_files: maximum }) {
   if (maximum == null) return `${minimum}+`;

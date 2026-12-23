@@ -9,7 +9,7 @@ import { useFormConfig } from "@js/oarepo_ui/forms";
 import { useDepositionCheck } from "./hooks";
 import { t } from "@translations/oarepo_pgd";
 import { FileAssignments } from "./FileAssignments";
-import { annotationEditor, profilePreselection, reconcileAnnotations } from "./logic.mjs";
+import { annotationEditor, profilePreselection, reconcileAnnotations, relevantTypes } from "./logic.mjs";
 import { ProfileSelector } from "./ProfileSelector";
 import { RequirementCards } from "./RequirementCards";
 import { SemanticDefinitions } from "./SemanticDefinitions";
@@ -140,7 +140,7 @@ export function ProfileFields({ record, children }) {
                   uid={(part) => uid(`FileAssignments.${part}`)} />
               </Overridable>
               <Overridable id={uid("SemanticDefinitions")}>
-                <SemanticDefinitions semanticTypes={configuration.semantic_types} />
+                <SemanticDefinitions semanticTypes={relevantTypes(configuration.semantic_types, profile, annotations, keys)} />
               </Overridable>
             </>
           )}

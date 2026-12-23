@@ -17,6 +17,7 @@ CONFIGURATION = Configuration(
             "interview-recording",
             label={"en": "Interview recording", "cs": "Nahrávka rozhovoru"},
             definition="An audio recording of an interview.",
+            uri="https://example.org/terms?id=1&type=recording",
         ),
         SemanticType("interview-transcript", label="Interview transcript", definition="A written transcription."),
     ),
@@ -53,6 +54,7 @@ def test_the_meanings_cover_the_listed_files_in_their_order():
                     "id": "interview-recording",
                     "label": "Interview recording",
                     "definition": "An audio recording of an interview.",
+                    "uri": "https://example.org/terms?id=1&type=recording",
                 }],
                 "description": "Session 1",
             },
@@ -63,9 +65,10 @@ def test_the_meanings_cover_the_listed_files_in_their_order():
                         "id": "interview-transcript",
                         "label": "Interview transcript",
                         "definition": "A written transcription.",
+                        "uri": None,
                     },
                     # A type no longer in the configuration shows its identifier.
-                    {"id": "retired-type", "label": "retired-type", "definition": None},
+                    {"id": "retired-type", "label": "retired-type", "definition": None, "uri": None},
                 ],
                 "description": None,
             },
@@ -198,6 +201,9 @@ def test_the_template_renders_a_row_per_file():
     assert "<strong>Recorded interview</strong>" in html
     assert html.count("<tr>") == 3  # the header and two files
     assert 'title="An audio recording of an interview."' in html
+    # Only a type with a uri is a link.
+    assert html.count("<a ") == 1
+    assert 'href="https://example.org/terms?id=1&amp;type=recording"' in html
     # Texts from the record are escaped.
     assert "&lt;b&gt;Session 1&lt;/b&gt;" in html
 

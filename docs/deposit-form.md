@@ -98,7 +98,7 @@ Each meaningful node has its own id, so a repository can change one row, one car
 | `<prefix>.ProfileFields.RequirementCards.item.<requirement id>` | One requirement's card | `requirement`, `total` (the file count), `state` (`met`, `unmet` or `advised`), `types` |
 | `<prefix>.ProfileFields.FileAssignments` | `FileAssignments` | `configuration`, `profile`, `types`, `keys` (the uploaded files), `annotations`, `errors`, `onAnnotationChange(key, changes)`, `uid` |
 | `<prefix>.ProfileFields.FileAssignments.item.<file key>` | One file's row | `fileKey`, `annotation`, `assigned` (its semantic type ids), `alerts`, `types`, `configuration`, `permitted` (the type ids the profile allows), `onAnnotationChange`, `index` |
-| `<prefix>.ProfileFields.SemanticDefinitions` | `SemanticDefinitions` | `semanticTypes` |
+| `<prefix>.ProfileFields.SemanticDefinitions` | `SemanticDefinitions` | `semanticTypes` (those the profile permits or an uploaded file has) |
 
 A replacement receives the same props as the plugin's component. The plugin computes the counts and errors, and `onAnnotationChange` merges the changed fields, such as `description` or the full `semantic_types` list, into the file's annotation in the form. The plugin's components are exported from `@js/oarepo_pgd`, so a replacement can also wrap one.
 
@@ -139,7 +139,7 @@ Then run `./run.sh install` to rebuild the frontend.
 
 ## Record page
 
-The **File meanings** table shows the selected profile and, for each file the page lists, its semantic types and description. A reader who may not read the files sees no file list and no table. Include it in the model's record page template, as in step 5 of the [installation](../README.md#installation).
+The **File meanings** table shows the selected profile and, for each file the page lists, its semantic types and description. A type with a `uri` links to it. A reader who may not read the files sees no file list and no table. Include it in the model's record page template, as in step 5 of the [installation](../README.md#installation).
 
 `DepositionProfilesComponent` puts the data in the page's `extra_context` as `pgd_file_meanings`. A repository that wants other markup puts its own `templates/oarepo_pgd/record_detail/file_meanings.html` in the repository, using the same data.
 
