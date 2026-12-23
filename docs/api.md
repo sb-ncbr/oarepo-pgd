@@ -106,7 +106,7 @@ gets this check:
 }
 ```
 
-- `file_keys` are the draft's completed uploads, the files the check counts.
+- `file_keys` are the draft's completed uploads, the files the check covers.
 - `errors` block publication. Each has a stable `code`, the `file_key` or `requirement` it is about (or `null`), and a `message` in the request's language.
 - `counts` and `states` are keyed by requirement id. A state is `met`, `unmet` (publication is refused) or `advised` (a recommended minimum is not reached; publication stays open). They are empty while the draft has no known profile or has files switched off.
 

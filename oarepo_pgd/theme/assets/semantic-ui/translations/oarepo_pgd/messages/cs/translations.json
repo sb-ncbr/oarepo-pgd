@@ -1,4 +1,5 @@
 {
+  "A file needs only one of these meanings.": "Souboru stačí jeden z těchto významů.",
   "Choose a deposition profile, upload your files, and review their meanings. You can save your draft and continue later.": "Vyberte depoziční profil, nahrajte soubory a zkontrolujte jejich významy. Koncept můžete uložit a pokračovat později.",
   "{{count}} distinct file matching_0": "{{count}} odpovídající soubor",
   "{{count}} distinct file matching_1": "{{count}} odpovídající soubory",
@@ -17,7 +18,6 @@
   "Files": "Soubory",
   "Files and meanings": "Soubory a jejich významy",
   "{{file}} semantic types": "Sémantické typy souboru {{file}}",
-  "Files with any of these meanings count toward this requirement.": "Do tohoto požadavku se počítají soubory s kterýmkoli z těchto významů.",
   "{{label}} accepts {{formats}} files.": "{{label}} přijímá soubory {{formats}}.",
   "{{label}}: {{found}} of at least {{count}} file._0": "{{label}}: {{found}} z alespoň {{count}} souboru.",
   "{{label}}: {{found}} of at least {{count}} file._1": "{{label}}: {{found}} z alespoň {{count}} souborů.",

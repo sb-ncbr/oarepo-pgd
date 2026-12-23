@@ -170,7 +170,7 @@ def _check_references(semantic_types: list[tuple[str, SemanticType]], profiles: 
 def _contradictory_counts(requirements: tuple[Requirement, ...]) -> list[str]:
     """Required minimums that the maximums of other requirements rule out.
 
-    A file counts toward every requirement that lists one of its types. When
+    A file counts toward every requirement that lists a type it counts as. When
     some requirements with ``max_files`` together list all types of a required
     one, each of its files counts toward at least one of them, so it cannot
     have more files than their maximums add up to. Some contradictions between

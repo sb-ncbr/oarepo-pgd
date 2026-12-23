@@ -45,7 +45,7 @@ export function RequirementCards({ profile, types, counts, uid }) {
                     </Label>
                   </Label.Group>
                   {requirement.semantic_types.length > 1 && (
-                    <Card.Meta>{t("Files with any of these meanings count toward this requirement.")}</Card.Meta>
+                    <Card.Meta>{t("A file needs only one of these meanings.")}</Card.Meta>
                   )}
                 </Card.Content>
                 <Card.Content extra>

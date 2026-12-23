@@ -87,8 +87,8 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
 
     ``file_keys`` is the repository's current file inventory. Requirement matches
     are derived from the annotated semantic types; each distinct file counts once
-    per matching requirement. An annotation whose file is not in the inventory
-    is ignored.
+    per matching requirement. A type whose formats do not accept the file does not
+    count. An annotation whose file is not in the inventory is ignored.
     """
     if not configuration.profiles:
         return Check()
@@ -123,6 +123,8 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
         else:
             annotations[key] = annotation
 
+    # For each file, the types it counts with: those that accept its format.
+    counted: list[set[str]] = []
     for key in sorted(inventory):
         annotation = annotations.get(key) or {}
         assigned = annotation.get("semantic_types") or []
@@ -131,6 +133,8 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
             continue
         if len(set(assigned)) < len(assigned):
             errors.append(Issue("meaning_repeated", _("remove the repeated file meaning."), key))
+        accepting: set[str] = set()
+        counted.append(accepting)
         for type_id in dict.fromkeys(assigned):
             semantic_type = configuration.semantic_type(type_id)
             label = semantic_type.label if semantic_type else type_id
@@ -145,6 +149,8 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
                 errors.append(Issue("format_not_accepted", _(
                     "%(label)s accepts %(formats)s files.", label=label, formats=", ".join(formats),
                 ), key))
+            else:
+                accepting.add(type_id)
             if permitted.exclusive and len(set(assigned)) > 1:
                 errors.append(Issue("meaning_not_alone", _(
                     "%(label)s must be the file's only meaning.", label=label,
@@ -159,8 +165,7 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
     states: dict[str, str] = {}
     for requirement in profile.requirements:
         matching = set(requirement.semantic_types)
-        found = sum(1 for annotation in annotations.values()
-                    if matching & set(annotation.get("semantic_types") or []))
+        found = sum(1 for accepting in counted if matching & accepting)
         counts[requirement.id] = found
         states[requirement.id] = requirement_state(requirement, found)
         label = requirement.label

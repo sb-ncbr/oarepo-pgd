@@ -513,11 +513,55 @@
         }
       ],
       "counts": {
-        "photos": 2,
+        "photos": 1,
         "notes": 1
       },
       "states": {
         "photos": "met",
+        "notes": "met"
+      }
+    },
+    {
+      "name": "a type counts only with a format it accepts",
+      "configuration": "field-work",
+      "profile": {
+        "id": "field-survey",
+        "revision": "1"
+      },
+      "annotations": [
+        {
+          "file_key": "day-1.pdf",
+          "semantic_types": [
+            "site-photo",
+            "field-notebook"
+          ]
+        }
+      ],
+      "file_keys": [
+        "day-1.pdf"
+      ],
+      "errors": [
+        "day-1.pdf: Site photo accepts jpg, png, tiff files.",
+        "Site photos: 0 of at least 1 file. Upload at least one photo of the site."
+      ],
+      "issues": [
+        {
+          "code": "format_not_accepted",
+          "file_key": "day-1.pdf",
+          "requirement": null
+        },
+        {
+          "code": "too_few_files",
+          "file_key": null,
+          "requirement": "photos"
+        }
+      ],
+      "counts": {
+        "photos": 0,
+        "notes": 1
+      },
+      "states": {
+        "photos": "unmet",
         "notes": "met"
       }
     },

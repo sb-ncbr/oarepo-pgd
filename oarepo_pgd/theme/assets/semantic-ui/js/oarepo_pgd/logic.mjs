@@ -149,6 +149,8 @@ export function checkDeposit(configuration, metadata, fileKeys) {
     else annotations.set(key, annotation);
   }
 
+  // For each file, the types it counts with: those that accept its format.
+  const counted = [];
   for (const key of [...inventory].sort()) {
     const annotation = annotations.get(key) ?? {};
     const assigned = annotation.semantic_types ?? [];
@@ -157,6 +159,8 @@ export function checkDeposit(configuration, metadata, fileKeys) {
       continue;
     }
     if (new Set(assigned).size < assigned.length) add("meaning_repeated", key, "remove the repeated file meaning.");
+    const accepting = [];
+    counted.push(accepting);
     for (const typeId of new Set(assigned)) {
       const label = types.get(typeId)?.label ?? typeId;
       if (!permitted.has(typeId)) {
@@ -166,6 +170,8 @@ export function checkDeposit(configuration, metadata, fileKeys) {
       const formats = permitted.get(typeId).formats;
       if (formats?.length && !formats.some((suffix) => key.toLowerCase().endsWith(`.${suffix.toLowerCase()}`))) {
         add("format_not_accepted", key, "{{label}} accepts {{formats}} files.", { label, formats: formats.join(", ") });
+      } else {
+        accepting.push(typeId);
       }
       if (permitted.get(typeId).exclusive && new Set(assigned).size > 1) {
         add("meaning_not_alone", key, "{{label}} must be the file's only meaning.", { label });
@@ -178,9 +184,7 @@ export function checkDeposit(configuration, metadata, fileKeys) {
 
   for (const requirement of profile.requirements) {
     const matching = new Set(requirement.semantic_types);
-    const found = [...annotations.values()].filter((annotation) =>
-      (annotation.semantic_types ?? []).some((id) => matching.has(id)),
-    ).length;
+    const found = counted.filter((accepting) => accepting.some((id) => matching.has(id))).length;
     counts[requirement.id] = found;
     states[requirement.id] = requirementState(requirement, found);
     const { label, min_files: minimum, max_files: maximum } = requirement;
