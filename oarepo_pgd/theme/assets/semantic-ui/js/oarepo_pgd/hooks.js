@@ -21,11 +21,12 @@ export function useDepositionCheck(record) {
   const name = (file) => storedKey(file.key ?? file.name, file.links);
   // Files still uploading are listed but do not count until they finish.
   const present = new Set(entries.map(name).filter(Boolean));
-  const keys = [...new Set(entries.filter((file) => !file.status || ["finished", "completed"].includes(file.status))
-    .map(name).filter(Boolean))];
+  const completed = entries.filter((file) => name(file) && (!file.status || ["finished", "completed"].includes(file.status)));
+  const mimeTypes = new Map(completed.map((file) => [name(file), file.mimetype]));
+  const keys = [...mimeTypes.keys()];
 
   const metadata = values.metadata ?? {};
   const filesEnabled = values.files?.enabled ?? true;
-  const result = configuration ? checkDeposit(configuration, metadata, keys) : { errors: [], counts: {}, states: {} };
+  const result = configuration ? checkDeposit(configuration, metadata, keys, mimeTypes) : { errors: [], counts: {}, states: {} };
   return { configuration, metadata, filesEnabled, present, keys, result };
 }

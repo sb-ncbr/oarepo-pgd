@@ -15,7 +15,7 @@ from sqlalchemy.orm.exc import NoResultFound
 
 from .registry import profile_models
 from .rules import Check, check
-from .schema import completed_file_keys
+from .schema import completed_files
 
 
 def error(status: int, message: str) -> tuple[Response, int]:
@@ -91,15 +91,15 @@ def create_api_blueprint(app: Flask) -> Blueprint:
         except (PIDDoesNotExistError, ResolverError, NoResultFound):
             return error(404, "The persistent identifier does not exist.")
 
-        file_keys = completed_file_keys(draft) if files_enabled else []
+        files = completed_files(draft) if files_enabled else {}
         result = (
-            check(draft.get("metadata") or {}, file_keys, models[model].configuration) if files_enabled else Check()
+            check(draft.get("metadata") or {}, files, models[model].configuration) if files_enabled else Check()
         )
         return jsonify({
             "model": model,
             "draft": draft_id,
             "files_enabled": files_enabled,
-            "file_keys": sorted(file_keys),
+            "file_keys": sorted(files),
             **result.to_dict(),
         })
 

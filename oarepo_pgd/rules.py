@@ -82,13 +82,14 @@ def requirement_state(requirement: Requirement, count: int) -> str:
     return "advised" if requirement.level == "recommended" else "met"
 
 
-def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: Configuration) -> Check:
+def check(metadata: Mapping[str, Any], files: Mapping[str, str], configuration: Configuration) -> Check:
     """Check a deposit's files against its selected profile.
 
-    ``file_keys`` is the repository's current file inventory. Requirement matches
-    are derived from the annotated semantic types; each distinct file counts once
-    per matching requirement. A type whose formats do not accept the file does not
-    count. An annotation whose file is not in the inventory is ignored.
+    ``files`` is the repository's current file inventory: the MIME type it stores
+    for each file key. Requirement matches are derived from the annotated semantic
+    types; each distinct file counts once per matching requirement. A type whose
+    formats or MIME types do not accept the file does not count. An annotation
+    whose file is not in the inventory is ignored.
     """
     if not configuration.profiles:
         return Check()
@@ -108,7 +109,7 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
             profile=name,
         )))
 
-    inventory = set(file_keys)
+    inventory = set(files)
 
     annotations = {}
     for annotation in metadata.get("pgd_file_annotations") or []:
@@ -123,7 +124,7 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
         else:
             annotations[key] = annotation
 
-    # For each file, the types it counts with: those that accept its format.
+    # For each file, the types it counts with: those that accept its format and MIME type.
     counted: list[set[str]] = []
     for key in sorted(inventory):
         annotation = annotations.get(key) or {}
@@ -144,12 +145,19 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
                     "%(label)s is not a file meaning in the %(profile)s profile.", label=label, profile=name,
                 ), key))
                 continue
-            formats = permitted.formats
-            if formats and not any(key.lower().endswith("." + suffix.lower()) for suffix in formats):
+            formats, mime_types = permitted.formats, permitted.mime_types
+            wrong_format = formats and not any(key.lower().endswith("." + suffix.lower()) for suffix in formats)
+            wrong_mime_type = mime_types and files[key].lower() not in [item.lower() for item in mime_types]
+            if wrong_format:
                 errors.append(Issue("format_not_accepted", _(
                     "%(label)s accepts %(formats)s files.", label=label, formats=", ".join(formats),
                 ), key))
-            else:
+            if wrong_mime_type:
+                errors.append(Issue("mime_type_not_accepted", _(
+                    "%(label)s accepts %(mime_types)s. This file is %(mime_type)s.",
+                    label=label, mime_types=", ".join(mime_types), mime_type=files[key],
+                ), key))
+            if not wrong_format and not wrong_mime_type:
                 accepting.add(type_id)
             if permitted.exclusive and len(set(assigned)) > 1:
                 errors.append(Issue("meaning_not_alone", _(
@@ -187,13 +195,13 @@ def check(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: 
     return Check(errors=errors, counts=counts, states=states)
 
 
-def check_deposit(metadata: Mapping[str, Any], file_keys: Iterable[str], configuration: Configuration) -> list[str]:
+def check_deposit(metadata: Mapping[str, Any], files: Mapping[str, str], configuration: Configuration) -> list[str]:
     """Return error messages; an empty list means the files meet the selected profile.
 
     The messages of :func:`check`'s errors, each prefixed with its file key, as
     the record schema reports them.
     """
-    return [issue.text for issue in check(metadata, file_keys, configuration).errors]
+    return [issue.text for issue in check(metadata, files, configuration).errors]
 
 
 def annotations_of_files(annotations: Iterable[Mapping[str, Any]], file_keys: Iterable[str]) -> list[Mapping[str, Any]]:

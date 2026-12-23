@@ -116,8 +116,10 @@ export function profilePreselection(offered = new WeakSet()) {
  * `counts` and `states` are keyed by requirement id; see requirementState().
  * Render errors with errorText(). The codes and English texts must match
  * rules.py; the shared cases in tests/cases/rules.json check that.
+ * `mimeTypes` maps file keys to the MIME types the repository stores, for
+ * profiles that use mime_types.
  */
-export function checkDeposit(configuration, metadata, fileKeys) {
+export function checkDeposit(configuration, metadata, fileKeys, mimeTypes = new Map()) {
   const errors = [];
   const counts = {};
   const states = {};
@@ -149,7 +151,7 @@ export function checkDeposit(configuration, metadata, fileKeys) {
     else annotations.set(key, annotation);
   }
 
-  // For each file, the types it counts with: those that accept its format.
+  // For each file, the types it counts with: those that accept its format and MIME type.
   const counted = [];
   for (const key of [...inventory].sort()) {
     const annotation = annotations.get(key) ?? {};
@@ -167,12 +169,18 @@ export function checkDeposit(configuration, metadata, fileKeys) {
         add("meaning_not_in_profile", key, "{{label}} is not a file meaning in the {{profile}} profile.", { label, profile: name });
         continue;
       }
-      const formats = permitted.get(typeId).formats;
-      if (formats?.length && !formats.some((suffix) => key.toLowerCase().endsWith(`.${suffix.toLowerCase()}`))) {
+      const { formats, mime_types: accepted } = permitted.get(typeId);
+      const mimeType = mimeTypes.get(key) || "application/octet-stream";
+      const wrongFormat = formats?.length && !formats.some((suffix) => key.toLowerCase().endsWith(`.${suffix.toLowerCase()}`));
+      const wrongMimeType = accepted?.length && !accepted.some((item) => item.toLowerCase() === mimeType.toLowerCase());
+      if (wrongFormat) {
         add("format_not_accepted", key, "{{label}} accepts {{formats}} files.", { label, formats: formats.join(", ") });
-      } else {
-        accepting.push(typeId);
       }
+      if (wrongMimeType) {
+        add("mime_type_not_accepted", key, "{{label}} accepts {{mime_types}}. This file is {{mime_type}}.",
+          { label, mime_types: accepted.join(", "), mime_type: mimeType });
+      }
+      if (!wrongFormat && !wrongMimeType) accepting.push(typeId);
       if (permitted.get(typeId).exclusive && new Set(assigned).size > 1) {
         add("meaning_not_alone", key, "{{label}} must be the file's only meaning.", { label });
       }

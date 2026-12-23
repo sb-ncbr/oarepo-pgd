@@ -112,8 +112,8 @@ def service():
 def client(service, monkeypatch):
     # Completed uploads only: "uploading.txt" is still being uploaded.
     completed = {"incomplete": ["notes.txt"], "complete": ["interview.txt"], "no-file-access": []}
-    monkeypatch.setattr(views, "completed_file_keys", lambda draft: next(
-        keys for name, keys in completed.items() if service.drafts.get(name) is draft
+    monkeypatch.setattr(views, "completed_files", lambda draft: next(
+        dict.fromkeys(keys, "text/plain") for name, keys in completed.items() if service.drafts.get(name) is draft
     ))
     model = SimpleNamespace(
         namespace=SimpleNamespace(**{NAMESPACE_KEY: {"configuration": CONFIGURATION}}),

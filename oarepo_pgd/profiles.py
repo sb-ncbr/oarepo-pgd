@@ -37,6 +37,7 @@ class PermittedType:
     id: str
     filename_patterns: tuple[str, ...] = ()
     formats: tuple[str, ...] | None = None
+    mime_types: tuple[str, ...] | None = None
     exclusive: bool = False
 
 

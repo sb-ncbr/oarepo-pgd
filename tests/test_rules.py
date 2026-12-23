@@ -13,7 +13,8 @@ SHARED = json.loads((Path(__file__).parent / "cases" / "rules.json").read_text(e
 
 def arguments(case):
     metadata = {"pgd_deposition_profile": case["profile"], "pgd_file_annotations": case["annotations"]}
-    return metadata, case["file_keys"], parse_configuration(SHARED["configurations"][case["configuration"]])
+    files = {key: case.get("mime_types", {}).get(key, "application/octet-stream") for key in case["file_keys"]}
+    return metadata, files, parse_configuration(SHARED["configurations"][case["configuration"]])
 
 
 @pytest.mark.parametrize("case", SHARED["cases"], ids=lambda case: case["name"])

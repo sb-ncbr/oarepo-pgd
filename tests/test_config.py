@@ -200,6 +200,25 @@ def test_exclusive_must_be_true_or_false(tmp_path):
     assert "profiles/profile-0.yaml: semantic_types.0.exclusive: Must be true or false." in text
 
 
+def with_mime_types(value):
+    return profile(semantic_types=[{"id": "site-photo", "mime_types": value}, {"id": "field-notebook"}])
+
+
+def test_a_permitted_type_may_list_mime_types(tmp_path):
+    accepted = with_mime_types(["image/jpeg", "application/vnd.hdfgroup.hdf5"])
+    configuration = load_configuration(write(tmp_path, profiles=[accepted]))
+    assert configuration.to_dict()["profiles"] == [accepted]
+
+
+def test_mime_types_must_be_a_list_of_mime_types(tmp_path):
+    refused = ("jpg", "image/*", "image/jpeg,", "image/jpeg\n", "text/plain; charset=utf-8")
+    text = problems(write(tmp_path, profiles=[with_mime_types(list(refused)), with_mime_types([])]))
+    problem = "Must be a MIME type such as audio/x-wav."
+    for index in range(len(refused)):
+        assert f"profiles/profile-0.yaml: semantic_types.0.mime_types.{index}: {problem}" in text
+    assert "profiles/profile-1.yaml: semantic_types.0.mime_types: Shorter than minimum length 1." in text
+
+
 def test_a_profile_may_name_the_documents_it_is_based_on(tmp_path):
     based = profile(based_on=["https://example.org/policy", "http://example.org/fip"])
     configuration = load_configuration(write(tmp_path, profiles=[based]))

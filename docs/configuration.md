@@ -75,6 +75,7 @@ Each entry of `semantic_types` names a defined type and can add:
 
 - `filename_patterns`: names that suggest the type for a newly uploaded file. See [Suggestions](#suggestions).
 - `formats`: the file extensions the type accepts, such as `[txt, pdf]`. A file with this type and another extension is an error, and the requirements do not count the file as this type. Without `formats`, any extension is accepted.
+- `mime_types`: the MIME types the type accepts, such as `[audio/x-wav, audio/x-flac]`, compared with the one the repository stores for the file, `mimetype` in the API's file list. A file with this type and another MIME type is an error and does not count, as with `formats`. The two are independent, and a file must pass each one that is set. Invenio derives the MIME type from the filename unless the repository sets it. A repository that reads it from the content should do so before the upload completes, for example in a component added to `RDM_DRAFT_FILES_SERVICE_COMPONENTS`.
 - `exclusive`: `true` if a file with this type cannot have any other type. It does not limit the number of files; a requirement's `max_files` does.
 
 ## Requirements
@@ -99,7 +100,7 @@ The level says what a count below `min_files` means:
 
 A count above `max_files` is an error at every level.
 
-A file counts toward a requirement when it has any of the requirement's types and an extension that this type accepts. Each file counts once per requirement, also when it has several of its types; a file that has accepted types of two requirements counts toward both. Where two types need separate files, make one of them `exclusive`. Only files whose upload has completed are counted.
+A file counts toward a requirement when it has any of the requirement's types and this type accepts its extension and MIME type. Each file counts once per requirement, also when it has several of its types; a file that has accepted types of two requirements counts toward both. Where two types need separate files, make one of them `exclusive`. Only files whose upload has completed are counted.
 
 ## Suggestions
 

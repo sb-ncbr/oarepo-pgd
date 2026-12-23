@@ -7,7 +7,7 @@ from marshmallow_utils.context import context_schema
 
 from oarepo_pgd import schema
 from oarepo_pgd.profiles import Configuration
-from oarepo_pgd.schema import completed_file_keys, profile_schema_mixin
+from oarepo_pgd.schema import completed_files, profile_schema_mixin
 
 ANNOTATIONS = [{"file_key": "interview.wav", "semantic_types": ["interview-recording"]}]
 
@@ -53,13 +53,15 @@ def test_without_a_record_in_the_context_the_permission_of_published_records_dec
 
 def draft_with_uploads(monkeypatch, statuses):
     """A draft whose files have the given transfer statuses, as RDM's transfer registry reports them."""
-    draft = SimpleNamespace(files=SimpleNamespace(enabled=True, entries={key: key for key in statuses}))
+    draft = SimpleNamespace(files=SimpleNamespace(enabled=True, entries={
+        key: SimpleNamespace(key=key, file=SimpleNamespace(mimetype="audio/x-wav")) for key in statuses
+    }))
     service = object()
     monkeypatch.setattr(schema, "current_runtime", SimpleNamespace(get_file_service_for_record=lambda record: service))
 
     def get_transfer(record, file_record, file_service):
         assert record is draft and file_service is service
-        return SimpleNamespace(status=statuses[file_record])
+        return SimpleNamespace(status=statuses[file_record.key])
 
     monkeypatch.setattr(schema, "current_transfer_registry", SimpleNamespace(get_transfer=get_transfer))
     return draft
@@ -68,7 +70,13 @@ def draft_with_uploads(monkeypatch, statuses):
 def test_only_completed_uploads_count(monkeypatch):
     statuses = {"done.wav": "completed", "uploading.wav": "pending", "broken.wav": "failed"}
     draft = draft_with_uploads(monkeypatch, statuses)
-    assert completed_file_keys(draft) == ["done.wav"]
+    assert completed_files(draft) == {"done.wav": "audio/x-wav"}
+
+
+def test_a_file_without_a_stored_type_is_unknown_binary_data(monkeypatch):
+    draft = draft_with_uploads(monkeypatch, {"linked.wav": "completed"})
+    draft.files.entries["linked.wav"].file = None
+    assert completed_files(draft) == {"linked.wav": "application/octet-stream"}
 
 
 def test_the_check_sees_the_completed_uploads_only(monkeypatch):

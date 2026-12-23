@@ -13,7 +13,7 @@ const english = translator(read("../oarepo_pgd/theme/assets/semantic-ui/translat
 for (const item of shared.cases) {
   test(item.name, () => {
     const metadata = { pgd_deposition_profile: item.profile, pgd_file_annotations: item.annotations };
-    const result = checkDeposit(shared.configurations[item.configuration], metadata, item.file_keys);
+    const result = checkDeposit(shared.configurations[item.configuration], metadata, item.file_keys, new Map(Object.entries(item.mime_types ?? {})));
     assert.deepEqual(result.errors.map((error) => errorText(error, english)), item.errors);
     assert.deepEqual(
       result.errors.map(({ code, key, requirement }) => ({ code, file_key: key, requirement })),

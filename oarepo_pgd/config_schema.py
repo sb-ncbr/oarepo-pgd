@@ -130,6 +130,14 @@ class PermittedTypeSchema(Schema):
         ),
         validate=validate.Length(min=1),
     )
+    mime_types = List(
+        # The characters RFC 6838 allows; a wildcard such as audio/* would match no file.
+        String(validate=validate.Regexp(
+            r"^[A-Za-z0-9][\w!#$&^.+-]*/[A-Za-z0-9][\w!#$&^.+-]*\Z", re.ASCII,
+            error="Must be a MIME type such as audio/x-wav.",
+        )),
+        validate=validate.Length(min=1),
+    )
     exclusive = Flag()
 
     @post_load

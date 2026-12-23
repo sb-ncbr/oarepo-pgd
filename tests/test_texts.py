@@ -109,7 +109,7 @@ def test_changing_the_exported_data_leaves_the_configuration_alone(tmp_path):
 def test_the_check_reports_configured_texts_in_one_language(tmp_path):
     configuration = bilingual_configuration(tmp_path)
     metadata = {"pgd_deposition_profile": {"id": "transcribed-interview", "revision": "1"}, "pgd_file_annotations": []}
-    assert check_deposit(metadata, [], configuration) == ["Transcripts: 0 of at least 1 file. Provide a transcript."]
+    assert check_deposit(metadata, {}, configuration) == ["Transcripts: 0 of at least 1 file. Provide a transcript."]
 
 
 def test_an_empty_text_mapping_is_refused(tmp_path):

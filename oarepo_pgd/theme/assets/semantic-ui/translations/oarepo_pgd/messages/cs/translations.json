@@ -18,6 +18,7 @@
   "Files": "Soubory",
   "Files and meanings": "Soubory a jejich významy",
   "{{file}} semantic types": "Sémantické typy souboru {{file}}",
+  "{{label}} accepts {{mime_types}}. This file is {{mime_type}}.": "{{label}} přijímá {{mime_types}}. Tento soubor je {{mime_type}}.",
   "{{label}} accepts {{formats}} files.": "{{label}} přijímá soubory {{formats}}.",
   "{{label}}: {{found}} of at least {{count}} file._0": "{{label}}: {{found}} z alespoň {{count}} souboru.",
   "{{label}}: {{found}} of at least {{count}} file._1": "{{label}}: {{found}} z alespoň {{count}} souborů.",

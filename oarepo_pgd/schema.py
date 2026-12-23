@@ -30,15 +30,19 @@ def read_files_action(record: Any) -> str:
     return "draft_read_files" if getattr(record, "is_draft", False) else "read_files"
 
 
-def completed_file_keys(draft: Any) -> list[str]:
-    """The keys of the draft's files whose upload has completed, checked as RDM does before publishing."""
+def completed_files(draft: Any) -> dict[str, str]:
+    """The stored MIME type of each of the draft's files whose upload has completed.
+
+    Completion is checked as RDM does before publishing.
+    """
     service = current_runtime.get_file_service_for_record(draft)
-    return [
-        key
+    return {
+        # A file the repository only links to may have no stored type.
+        key: getattr(file_record.file, "mimetype", None) or "application/octet-stream"
         for key, file_record in draft.files.entries.items()
         if current_transfer_registry.get_transfer(record=draft, file_record=file_record, file_service=service).status
         == TransferStatus.COMPLETED
-    ]
+    }
 
 
 def profile_schema_mixin(configuration: Configuration) -> type:
@@ -52,7 +56,7 @@ def profile_schema_mixin(configuration: Configuration) -> type:
                 return
             if not (data.get("files") or {}).get("enabled", draft.files.enabled):
                 return
-            errors = check_deposit(data.get("metadata") or {}, completed_file_keys(draft), configuration)
+            errors = check_deposit(data.get("metadata") or {}, completed_files(draft), configuration)
             if errors:
                 raise ValidationError({"metadata": {"pgd_file_annotations": errors}})
 
