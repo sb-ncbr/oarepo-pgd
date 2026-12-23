@@ -218,15 +218,82 @@ def requirement(id, level, min_files, max_files=None, types=("site-photo",)):
     return data if max_files is None else {**data, "max_files": max_files}
 
 
-def test_requirements_no_deposit_can_meet_together_are_reported(tmp_path):
-    requirements = [requirement("photos", "required", 2), requirement("cover", "optional", 0, max_files=1)]
-    text = problems(write(tmp_path, profiles=[profile(requirements=requirements)]))
-    assert "requirement 'photos' needs at least 2 files, but requirement 'cover' allows at most 1 of the same" in text
+BOTH = ["site-photo", "field-notebook"]
+
+
+@pytest.mark.parametrize(("requirements", "message"), [
+    (
+        [requirement("photos", "required", 2), requirement("cover", "optional", 0, max_files=1)],
+        "requirement 'photos' needs at least 2 files, but at most 1 can match because of 'cover' (max_files: 1)",
+    ),
+    # Every photo also counts toward "few".
+    (
+        [requirement("photos", "required", 2), requirement("few", "optional", 0, max_files=1, types=BOTH)],
+        "requirement 'photos' needs at least 2 files, but at most 1 can match because of 'few' (max_files: 1)",
+    ),
+    # Every file of "all" is a photo or a notebook, and the lower limit on photos decides.
+    (
+        [
+            requirement("all", "required", 4, types=BOTH),
+            requirement("photos", "optional", 0, max_files=3),
+            requirement("cover", "optional", 0, max_files=1),
+            # A maximum counts at every level.
+            requirement("notes", "required", 1, max_files=2, types=["field-notebook"]),
+        ],
+        "requirement 'all' needs at least 4 files, but at most 3 can match because of "
+        "'cover' (max_files: 1), 'notes' (max_files: 2)",
+    ),
+    # "some" covers both types with fewer files than one limit for each type.
+    (
+        [
+            requirement("all", "required", 4, types=BOTH),
+            requirement("photos", "optional", 0, max_files=1),
+            requirement("notes", "optional", 0, max_files=2, types=["field-notebook"]),
+            requirement("some", "recommended", 1, max_files=2, types=BOTH),
+        ],
+        "requirement 'all' needs at least 4 files, but at most 2 can match because of 'some' (max_files: 2)",
+    ),
+])
+def test_requirements_no_deposit_can_meet_together_are_reported(tmp_path, requirements, message):
+    assert message in problems(write(tmp_path, profiles=[profile(requirements=requirements)]))
+
+
+def test_limits_that_share_a_type_are_added_up(tmp_path):
+    types = [*TYPES, {"id": "sketch", "label": "Sketch", "definition": "A drawing made at the study site."}]
+    requirements = [
+        requirement("all", "required", 3, types=[*BOTH, "sketch"]),
+        requirement("first", "optional", 0, max_files=1, types=BOTH),
+        requirement("second", "optional", 0, max_files=1, types=["field-notebook", "sketch"]),
+    ]
+    permitted = [{"id": item["id"]} for item in types]
+    text = problems(write(tmp_path, types, [profile(semantic_types=permitted, requirements=requirements)]))
+    assert text.count("\n") == 1  # the heading and this problem only
+    assert (
+        "requirement 'all' needs at least 3 files, but at most 2 can match because of "
+        "'first' (max_files: 1), 'second' (max_files: 1)"
+    ) in text
 
 
 @pytest.mark.parametrize("requirements", [
     # A recommended minimum is only a notice.
     [requirement("photos", "recommended", 2), requirement("cover", "optional", 0, max_files=1)],
+    # The second file can be a notebook, which the limit on photos does not count.
+    [
+        requirement("all", "required", 2, types=BOTH),
+        requirement("cover", "optional", 0, max_files=1),
+    ],
+    # One file can be both a photo and a notebook.
+    [
+        requirement("photos", "required", 1),
+        requirement("notes", "required", 1, types=["field-notebook"]),
+        requirement("all", "optional", 0, max_files=1, types=BOTH),
+    ],
+    # One photo and two notebooks.
+    [
+        requirement("all", "required", 3, types=BOTH),
+        requirement("cover", "optional", 0, max_files=1),
+        requirement("notes", "optional", 0, max_files=2, types=["field-notebook"]),
+    ],
     # Different meanings count different files.
     [requirement("photos", "required", 2), requirement("notes", "optional", 0, max_files=1, types=["field-notebook"])],
     # Counts that a deposit can meet together.

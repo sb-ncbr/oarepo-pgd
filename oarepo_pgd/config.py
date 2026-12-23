@@ -168,28 +168,37 @@ def _check_references(semantic_types: list[tuple[str, SemanticType]], profiles: 
 
 
 def _contradictory_counts(requirements: tuple[Requirement, ...]) -> list[str]:
-    """Requirements over the same meanings whose counts no deposit can meet together.
+    """Required minimums that the maximums of other requirements rule out.
 
-    Such requirements count the same files. A count above ``max_files`` is an
-    error at every level and a count below ``min_files`` one for a required
-    requirement, so a required minimum above another requirement's maximum
-    blocks every deposit.
+    A file counts toward every requirement that lists one of its types. When
+    some requirements with ``max_files`` together list all types of a required
+    one, each of its files counts toward at least one of them, so it cannot
+    have more files than their maximums add up to. Some contradictions between
+    maximums whose types overlap are not found.
     """
-    groups: dict[frozenset[str], list[Requirement]] = {}
-    for requirement in requirements:
-        groups.setdefault(frozenset(requirement.semantic_types), []).append(requirement)
     problems = []
-    for group in groups.values():
-        capped = [item for item in group if item.max_files is not None]
-        required = [item for item in group if item.level == "required"]
-        if not capped or not required:
+    for needs in requirements:
+        if needs.level != "required":
             continue
-        lowest = min(capped, key=lambda item: item.max_files)
-        highest = max(required, key=lambda item: item.min_files)
-        # A single requirement with max_files below min_files is reported on its own.
-        if highest is not lowest and highest.min_files > lowest.max_files:
+        # For the types that no maximum covers yet: the lowest sum so far, and the requirements that set it.
+        lowest: dict[frozenset[str], tuple[int, list[Requirement]]] = {frozenset(needs.semantic_types): (0, [])}
+        for type_id in needs.semantic_types:
+            # A single requirement with max_files below min_files is reported on its own.
+            limits = [
+                item for item in requirements
+                if item is not needs and item.max_files is not None and type_id in item.semantic_types
+            ]
+            for uncovered in [types for types in lowest if type_id in types]:
+                total, chosen = lowest.pop(uncovered)
+                for limit in limits:
+                    rest, files = uncovered.difference(limit.semantic_types), total + limit.max_files
+                    if files < needs.min_files and (rest not in lowest or files < lowest[rest][0]):
+                        lowest[rest] = (files, [*chosen, limit])
+        if frozenset() in lowest:
+            files, chosen = lowest[frozenset()]
+            names = ", ".join(f"'{item.id}' (max_files: {item.max_files})" for item in chosen)
             problems.append(
-                f"requirement '{highest.id}' needs at least {highest.min_files} files, but requirement "
-                f"'{lowest.id}' allows at most {lowest.max_files} of the same file meanings"
+                f"requirement '{needs.id}' needs at least {needs.min_files} files, "
+                f"but at most {files} can match because of {names}"
             )
     return problems
