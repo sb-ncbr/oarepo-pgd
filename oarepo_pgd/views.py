@@ -52,14 +52,13 @@ def create_api_blueprint(app: Flask) -> Blueprint:
         """Check a saved draft as publication would, with the counts and requirement states.
 
         ``?draft=<id>`` names the draft. The result names the files and says
-        what they are, so the caller needs every permission under which the
-        draft's API shows the same: reading the draft, listing its files, and
-        reading the file annotations, which the record schema checks as
-        ``read_files``. The check covers the draft as last saved and its
-        completed uploads, like the record-schema check on publication;
-        messages are in the request's language. A draft without files gets no
-        check, as on publication. A redirected id answers with a redirect to
-        the check of its destination.
+        what they are, so the caller needs the permissions under which the
+        draft's API shows the same: reading the draft and listing its files,
+        which the file annotations follow. The check covers the draft as last
+        saved and its completed uploads, like the record-schema check on
+        publication; messages are in the request's language. A draft without
+        files gets no check, as on publication. A redirected id answers with a
+        redirect to the check of its destination.
         """
         models = profile_models(current_app)
         model = selected_model(models)
@@ -74,11 +73,9 @@ def create_api_blueprint(app: Flask) -> Blueprint:
             draft = service.read_draft(g.identity, draft_id)._record  # noqa: SLF001
             files_enabled = bool(draft.files.enabled)
             if files_enabled:
-                # The same permission as the draft's own file listing.
+                # Raises without the permission to list the draft's files, under which the
+                # record schema shows the annotations.
                 oarepo_model.draft_file_service.list_files(g.identity, draft_id)
-                # The permission under which the record schema shows the annotations.
-                if not service.check_permission(g.identity, "read_files", record=draft):
-                    return error(403, "Permission denied.")
         except PermissionDenied:
             return error(403, "Permission denied.")
         except PIDRedirectedError as redirected:

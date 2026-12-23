@@ -25,6 +25,11 @@ from .profiles import Configuration
 from .rules import check_deposit
 
 
+def read_files_action(record: Any) -> str:
+    """The permission to list the record's files, which its annotations follow; drafts have their own."""
+    return "draft_read_files" if getattr(record, "is_draft", False) else "read_files"
+
+
 def completed_file_keys(draft: Any) -> list[str]:
     """The keys of the draft's files whose upload has completed, checked as RDM does before publishing."""
     service = current_runtime.get_file_service_for_record(draft)
@@ -54,12 +59,14 @@ def profile_schema_mixin(configuration: Configuration) -> type:
         @post_dump
         def hide_annotations_without_file_access(self, data: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
             try:
-                permission_check = context_schema.get().get("field_permission_check")
+                context = context_schema.get()
             except LookupError:
                 return data
+            permission_check = context.get("field_permission_check")
             metadata = data.get("metadata") or {}
-            if permission_check and "pgd_file_annotations" in metadata and not permission_check("read_files"):
-                metadata.pop("pgd_file_annotations")
+            if permission_check and "pgd_file_annotations" in metadata:
+                if not permission_check(read_files_action(context.get("record"))):
+                    metadata.pop("pgd_file_annotations")
             return data
 
     return ProfileSchemaMixin

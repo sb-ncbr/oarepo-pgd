@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import marshmallow
+import pytest
 from marshmallow import fields
 from marshmallow_utils.context import context_schema
 
@@ -15,21 +16,39 @@ class RecordSchema(profile_schema_mixin(Configuration()), marshmallow.Schema):
     metadata = fields.Dict()
 
 
-def dump(allowed_actions):
-    record = {"metadata": {"title": "Interview", "pgd_file_annotations": ANNOTATIONS}}
-    token = context_schema.set({"field_permission_check": lambda action: action in allowed_actions})
+class Record(dict):
+    is_draft = False
+
+
+class Draft(Record):
+    is_draft = True
+
+
+def dump(allowed_actions, record_cls=Record, record_in_context=True):
+    record = record_cls(metadata={"title": "Interview", "pgd_file_annotations": ANNOTATIONS})
+    context = {"field_permission_check": lambda action: action in allowed_actions}
+    if record_in_context:
+        context["record"] = record
+    token = context_schema.set(context)
     try:
         return RecordSchema().dump(record)
     finally:
         context_schema.reset(token)
 
 
-def test_annotations_shown_to_users_who_may_read_the_files():
-    assert dump({"read_files"})["metadata"]["pgd_file_annotations"] == ANNOTATIONS
+@pytest.mark.parametrize(("record_cls", "action"), [(Record, "read_files"), (Draft, "draft_read_files")])
+def test_annotations_shown_to_users_who_may_read_the_files(record_cls, action):
+    assert dump({action}, record_cls)["metadata"]["pgd_file_annotations"] == ANNOTATIONS
 
 
-def test_annotations_hidden_from_users_who_may_not_read_the_files():
-    assert dump(set())["metadata"] == {"title": "Interview"}
+@pytest.mark.parametrize(("record_cls", "other_action"), [(Record, "draft_read_files"), (Draft, "read_files")])
+def test_annotations_hidden_from_users_who_may_not_read_the_files(record_cls, other_action):
+    assert dump({other_action}, record_cls)["metadata"] == {"title": "Interview"}
+
+
+def test_without_a_record_in_the_context_the_permission_of_published_records_decides():
+    assert "pgd_file_annotations" in dump({"read_files"}, record_in_context=False)["metadata"]
+    assert "pgd_file_annotations" not in dump({"draft_read_files"}, record_in_context=False)["metadata"]
 
 
 def draft_with_uploads(monkeypatch, statuses):

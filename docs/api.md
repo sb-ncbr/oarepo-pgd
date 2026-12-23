@@ -123,7 +123,7 @@ gets this check:
 | `too_few_files` | a requirement | Fewer matching files than a required `min_files`. |
 | `too_many_files` | a requirement | More matching files than `max_files`. |
 
-The check is of the draft as last saved. The caller needs permission to read the draft. For a draft with files, the caller also needs the permissions under which the draft API shows the files and their meanings: listing the files and reading the file annotations. A draft with files switched off returns `200` with an empty check to anyone who may read it. Without these permissions the check returns `403`; an unknown draft returns `404` and a deleted one `410`. An id redirected to another draft of the same model returns `301` with the check of its destination in `Location`; a redirect to an id of another kind returns `404`. Errors have the repository's usual form, `{"status": 403, "message": "Permission denied."}`.
+The check is of the draft as last saved. The caller needs permission to read the draft. For a draft with files, the caller also needs permission to list its files (`draft_read_files`). A draft with files switched off returns `200` with an empty check to anyone who may read it. Without these permissions the check returns `403`; an unknown draft returns `404` and a deleted one `410`. An id redirected to another draft of the same model returns `301` with the check of its destination in `Location`; a redirect to an id of another kind returns `404`. Errors have the repository's usual form, `{"status": 403, "message": "Permission denied."}`.
 
 ## Saving and publishing
 
@@ -159,7 +159,8 @@ Messages and the configuration's texts in check and save responses follow the re
 
 The annotations name and describe a record's files, so they follow the files' access:
 
-- A user who may not read a record's files does not see its `pgd_file_annotations` in the record or draft API, and gets `403` from the check of a draft with files; the selected profile stays visible.
+- A user who may not read the files does not see `pgd_file_annotations` in the record or draft API, and gets `403` from the check of a draft with files; the selected profile stays visible. The permission is `draft_read_files` for a draft and `read_files` for a published record.
+- A workflow must give `draft_read_files` to everyone who may edit or publish a draft. A user without it gets the draft without its annotations. Saving that response back removes the stored annotations, and publishing a draft with files is refused, because the check sees the draft as that user does and finds no file meanings.
 - The search index holds the annotations only while a reader who is not logged in may read the record's files, so search queries and the **File types** filter cannot reveal restricted files. A record with restricted files therefore shows no annotations in search results, also to users who may read its files.
 - The search responses carry two filters: **Dataset category** under `metadata.pgd_deposition_profile.id` and **File types** under `metadata.pgd_file_annotations.semantic_types`, with labels from the configuration. They count records, so a record with three recordings counts once under its type.
 

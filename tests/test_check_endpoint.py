@@ -61,7 +61,7 @@ class FakeDraftAnnotations(dict):
 
 
 class FakeService:
-    """read_draft, list_files and check_permission as the record and draft file services offer them."""
+    """read_draft and list_files as the record and draft file services offer them."""
 
     # Errors the PID resolver raises while read_draft resolves an id.
     RESOLVER = {
@@ -72,9 +72,8 @@ class FakeService:
         "no-row": NoResultFound(),
     }
 
-    def __init__(self, drafts, denied=(), files_denied=(), annotations_denied=()):
-        self.drafts, self.denied = drafts, set(denied)
-        self.files_denied, self.annotations_denied = set(files_denied), set(annotations_denied)
+    def __init__(self, drafts, denied=(), files_denied=()):
+        self.drafts, self.denied, self.files_denied = drafts, set(denied), set(files_denied)
         self.listed = []
 
     def read_draft(self, identity, id_):
@@ -88,13 +87,10 @@ class FakeService:
         return SimpleNamespace(_record=self.drafts[id_])
 
     def list_files(self, identity, id_):
+        assert identity == "depositor"
         if id_ in self.files_denied:
             raise PermissionDeniedError("draft_read_files")
         self.listed.append(id_)
-
-    def check_permission(self, identity, action_name, record=None):
-        assert action_name == "read_files"
-        return not any(record is self.drafts[name] for name in self.annotations_denied)
 
 
 @pytest.fixture
@@ -108,20 +104,14 @@ def service():
             {"file_key": "interview.txt", "semantic_types": ["interview-transcript"]},
         ]}),
         "metadata-only": FakeDraft({}, enabled=False),
-        "no-file-access": FakeDraft({"pgd_deposition_profile": PROFILE}),
-        # The workflow lets the caller list the files but not read their annotations.
-        "no-annotation-access": FakeDraft(FakeDraftAnnotations({
-            "pgd_deposition_profile": PROFILE,
-            "pgd_file_annotations": [{"file_key": "interview.txt", "semantic_types": ["interview-transcript"]}],
-        })),
-    }, denied={"someone-else"}, files_denied={"no-file-access"}, annotations_denied={"no-annotation-access"})
+        "no-file-access": FakeDraft(FakeDraftAnnotations({"pgd_deposition_profile": PROFILE})),
+    }, denied={"someone-else"}, files_denied={"no-file-access"})
 
 
 @pytest.fixture
 def client(service, monkeypatch):
     # Completed uploads only: "uploading.txt" is still being uploaded.
-    completed = {"incomplete": ["notes.txt"], "complete": ["interview.txt"], "no-file-access": [],
-                 "no-annotation-access": ["interview.txt"]}
+    completed = {"incomplete": ["notes.txt"], "complete": ["interview.txt"], "no-file-access": []}
     monkeypatch.setattr(views, "completed_file_keys", lambda draft: next(
         keys for name, keys in completed.items() if service.drafts.get(name) is draft
     ))
@@ -185,7 +175,6 @@ def test_a_draft_without_files_is_not_checked(client, service):
 @pytest.mark.parametrize(("query", "expected"), [
     ("?draft=someone-else", 403),
     ("?draft=no-file-access", 403),
-    ("?draft=no-annotation-access", 403),
     ("?draft=missing", 404),
     ("?draft=no-object", 404),
     ("?draft=no-row", 404),

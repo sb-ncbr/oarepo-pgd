@@ -25,6 +25,8 @@ from invenio_access.permissions import any_user
 from invenio_records.dumpers import SearchDumperExt
 from oarepo_runtime import current_runtime
 
+from .schema import read_files_action
+
 log = logging.getLogger(__name__)
 
 
@@ -33,10 +35,9 @@ def anyone_may_read_files(record: Any) -> bool:
     # Invenio gives every request's identity the any_user need; AnonymousIdentity alone lacks it.
     identity = AnonymousIdentity()
     identity.provides.add(any_user)
-    action = "draft_read_files" if getattr(record, "is_draft", False) else "read_files"
     try:
         service = current_runtime.get_record_service_for_record(record)
-        return bool(service.check_permission(identity, action, record=record))
+        return bool(service.check_permission(identity, read_files_action(record), record=record))
     except Exception:
         # Without an answer the files count as restricted, so nothing about them is indexed.
         # Name the record only by class and id: its repr holds the annotations.
